@@ -1,0 +1,90 @@
+# {{ dossier.paper.paper_id }}{% if dossier.paper.title %} - {{ dossier.paper.title }}{% endif %}
+
+## Summary
+
+{{ dossier.summary }}
+
+## Main claims
+
+{% for claim in dossier.main_claims %}
+- **{{ claim.claim_id }}** ({{ claim.claim_type }}): {{ claim.text }}
+{% else %}
+- none
+{% endfor %}
+
+## Evidence check
+
+{% for check in dossier.evidence_checks %}
+### {{ check.claim_id }}: {{ check.verdict }} (confidence {{ "%.2f"|format(check.confidence) }})
+
+{{ check.rationale }}
+
+{% if check.citations %}
+Citations:
+{% for citation in check.citations %}
+- `{{ citation.evidence_id }}`{% if citation.quote_or_value %}: "{{ citation.quote_or_value }}"{% endif %}
+{% endfor %}
+{% endif %}
+{% if check.computation %}
+Computation: {{ check.computation.method }} (result: {{ check.computation.result }})
+{% endif %}
+{% else %}
+- none
+{% endfor %}
+
+## Data and code check
+
+Executed:
+{% for entry in dossier.data_and_code_check.executed %}
+- {{ entry }}
+{% else %}
+- none
+{% endfor %}
+
+Failed:
+{% for entry in dossier.data_and_code_check.failed %}
+- {{ entry }}
+{% else %}
+- none
+{% endfor %}
+
+Not executable:
+{% for entry in dossier.data_and_code_check.not_executable %}
+- {{ entry }}
+{% else %}
+- none
+{% endfor %}
+
+## Reporting gaps
+
+Documented problems:
+{% for entry in dossier.reporting_gaps.documented_problems %}
+- {{ entry }}
+{% else %}
+- none
+{% endfor %}
+
+Missing information:
+{% for entry in dossier.reporting_gaps.missing_information %}
+- {{ entry }}
+{% else %}
+- none
+{% endfor %}
+
+## Questions for the authors
+
+{% for question in dossier.questions_for_authors %}
+{{ loop.index }}. {{ question }}
+{% else %}
+- none
+{% endfor %}
+
+## Recommendation
+
+**{{ dossier.recommendation.decision }}** (confidence {{ "%.2f"|format(dossier.recommendation.confidence) }})
+
+{{ dossier.recommendation.justification }}
+
+---
+
+*Validation: {{ dossier.validation.citations_valid }}/{{ dossier.validation.citations_total }} citations valid, {{ dossier.validation.rejected|length }} rejected. Run {{ dossier.run.started_at.isoformat() }}{% if dossier.run.offline %} (offline){% endif %}.*

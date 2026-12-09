@@ -1,0 +1,47 @@
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials/
+secrets/
+
+# Competition papers and generated data
+ai-robotix-hackathon/
+papers/
+datasets/
+private_data/
+output/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Caches and local databases
+.cache/
+llm_cache/
+model_cache/
+*.sqlite3
+*.db
+
+# Logs
+*.log
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
