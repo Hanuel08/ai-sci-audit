@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -45,6 +46,12 @@ app = typer.Typer(
 )
 
 
+#: Shown after ``ingest`` so users know the audit pipeline is a separate step.
+_INGEST_ONLY_HINT = (
+    "Ingestion only: run `sciaudit run` to extract claims, verify them and write dossiers."
+)
+
+
 def _print_result(result: PaperIngestResult) -> None:
     counts = result.counts_by_element_type
     top_types = ", ".join(f"{name}={count}" for name, count in counts.items()) or "none"
@@ -55,6 +62,11 @@ def _print_result(result: PaperIngestResult) -> None:
     )
     typer.echo(f"  element types: {top_types}")
     typer.echo(f"  output: {result.output_dir}")
+
+
+def _progress_to_stderr(message: str) -> None:
+    """One concise progress line on stderr, flushed so it appears immediately."""
+    print(message, file=sys.stderr, flush=True)
 
 
 def _ingest(papers_dir: Path, out: Path, paper: Optional[list[str]]) -> list[PaperIngestResult]:
@@ -91,6 +103,7 @@ def ingest(
 ) -> None:
     """Ingest papers into a normalised evidence store (no LLM calls)."""
     _ingest(papers_dir, out, paper)
+    typer.echo(_INGEST_ONLY_HINT)
 
 
 @app.command()
@@ -196,6 +209,11 @@ def run(
         "--no-llm",
         help="Ingest only and exit with code 2 (no LLM analysis).",
     ),
+    quiet: bool = typer.Option(
+        False,
+        "--quiet",
+        help="Suppress progress lines on stderr.",
+    ),
 ) -> None:
     """Ingest, analyse and write a dossier for every selected paper."""
     if no_llm:
@@ -205,7 +223,13 @@ def run(
         raise typer.Exit(code=2)
 
     try:
-        results = run_collection(papers_dir, out, paper_filter=paper, offline=offline)
+        results = run_collection(
+            papers_dir,
+            out,
+            paper_filter=paper,
+            offline=offline,
+            progress=None if quiet else _progress_to_stderr,
+        )
     except ValueError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1) from exc

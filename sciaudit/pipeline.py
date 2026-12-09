@@ -18,7 +18,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Sequence
+from typing import Callable, Sequence
 
 from sciaudit.analysis.claim_extractor import ClaimExtractionResult, extract_claims
 from sciaudit.analysis.corrections import (
@@ -148,6 +148,7 @@ def run_paper(
     out: Path,
     client: LLMClient,
     offline: bool = False,
+    progress: Callable[[str], None] | None = None,
 ) -> Dossier:
     """Run the complete audit of one paper and save its dossier.
 
@@ -156,7 +157,13 @@ def run_paper(
     injected client is authoritative for whether network access happens.
     Ingestion is skipped when ``{out}/{paper_id}/evidence.jsonl`` already
     exists, and claim extraction is skipped when ``claims.json`` exists.
+    ``progress`` receives one short status line per pipeline event; the
+    default (``None``) reports nothing.
     """
+    def report(message: str) -> None:
+        if progress is not None:
+            progress(message)
+
     started_at = datetime.now(timezone.utc)
     papers_dir = Path(papers_dir)
     out = Path(out)
@@ -166,15 +173,19 @@ def run_paper(
 
     evidence_path = paper_out / "evidence.jsonl"
     if not evidence_path.exists():
+        report(f"paper {paper_id}: ingesting")
         ingest_paper(paper_dir, out)
     store = EvidenceStore.load_jsonl(evidence_path)
 
     claims_result = _load_or_extract_claims(
         paper_id, store, paper_out / "claims.json", client
     )
+    total_claims = len(claims_result.claims)
+    report(f"paper {paper_id}: {total_claims} claims")
 
     checks: list[EvidenceCheck] = []
     for claim in claims_result.claims:
+        report(f"paper {paper_id}: verifying {claim.claim_id}/{total_claims}")
         candidates = retrieve_candidates(store, claim, k=PIPELINE_CANDIDATES_K)
         computation = audit_claim_data(claim, candidates)
         checks.append(verify_claim(claim, candidates, client, computation))
@@ -193,6 +204,7 @@ def run_paper(
         correction_gaps.documented_problems or correction_gaps.missing_information
     )
 
+    report(f"paper {paper_id}: writing dossier")
     dossier = generate_dossier(
         paper_id,
         _paper_title(paper_dir),
@@ -211,6 +223,10 @@ def run_paper(
     dossier.run.finished_at = datetime.now(timezone.utc)
     dossier.run.offline = bool(offline or getattr(client, "offline", False))
     save_dossier(dossier, paper_out)
+    elapsed = (datetime.now(timezone.utc) - started_at).total_seconds()
+    report(
+        f"paper {paper_id}: done ({dossier.recommendation.decision}, {elapsed:.1f}s)"
+    )
     return dossier
 
 
@@ -413,13 +429,15 @@ def run_collection(
     paper_filter: Sequence[str] | None = None,
     offline: bool = False,
     client: LLMClient | None = None,
+    progress: Callable[[str], None] | None = None,
 ) -> list[PaperRunResult]:
     """Audit every selected paper; a failure still yields a fallback dossier.
 
     After the loop ``{out}/collection_summary.md`` is written with a per-paper
     table covering every dossier under ``out`` (this run merged with earlier
     runs), shared-source detection (file SHA-256 across paper folders) and
-    near-duplicate claims with opposite verdicts.
+    near-duplicate claims with opposite verdicts. ``progress`` is forwarded to
+    every :func:`run_paper` call (``None`` keeps the run silent).
     """
     papers_dir = Path(papers_dir)
     out = Path(out)
@@ -435,7 +453,9 @@ def run_collection(
         paper_id = paper_dir.name
         started_at = datetime.now(timezone.utc)
         try:
-            dossier = run_paper(paper_id, papers_dir, out, client, offline=offline)
+            dossier = run_paper(
+                paper_id, papers_dir, out, client, offline=offline, progress=progress
+            )
             results.append(
                 PaperRunResult(
                     paper_id=paper_id,

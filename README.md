@@ -95,6 +95,8 @@ uv run sciaudit run ./papers --out output
 uv run sciaudit run ./papers --paper 01 --out output
 # Same, but only use cached LLM responses (no network):
 uv run sciaudit run ./papers --paper 01 --out output --offline
+# Hide the per-paper progress lines on stderr:
+uv run sciaudit run ./papers --out output --quiet
 # Ingest only and exit with code 2:
 uv run sciaudit run ./papers --out output --no-llm
 

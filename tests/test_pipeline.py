@@ -178,6 +178,33 @@ def test_run_paper_reuses_cached_evidence_and_claims(tmp_path: Path) -> None:
     assert (out / "paper_a" / "dossier.json").exists()
 
 
+def test_run_paper_reports_progress_lines(tmp_path: Path) -> None:
+    papers_dir = tmp_path / "papers"
+    out = tmp_path / "out"
+    _make_paper(papers_dir)
+    _seed_cached_inputs(out)
+    lines: list[str] = []
+
+    run_paper("paper_a", papers_dir, out, _ScriptedClient(), progress=lines.append)  # type: ignore[arg-type]
+
+    assert lines[0] == "paper paper_a: 1 claims"
+    assert lines[1] == "paper paper_a: verifying C1/1"
+    assert lines[2] == "paper paper_a: writing dossier"
+    assert lines[3].startswith("paper paper_a: done (")
+    assert lines[3].endswith("s)")
+
+
+def test_run_collection_reports_ingestion_and_forwards_progress(tmp_path: Path) -> None:
+    papers_dir = tmp_path / "papers"
+    out = tmp_path / "out"
+    _make_paper(papers_dir)
+    lines: list[str] = []
+
+    run_collection(papers_dir, out, client=_FailingClient(), progress=lines.append)  # type: ignore[arg-type]
+
+    assert lines[0] == "paper paper_a: ingesting"
+
+
 def _seed_saved_dossier(
     out: Path, paper_id: str, claim_text: str, verdict: str = "Verified"
 ) -> None:
