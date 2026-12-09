@@ -34,33 +34,69 @@ summary.
 Python 3.12 is required (managed with [uv](https://docs.astral.sh/uv/)):
 
 ```bash
+git clone <repository-url> ai-sci-audit
+cd ai-sci-audit
 uv sync
 cp .env.example .env   # then fill in OPENROUTER_API_KEY (only needed for LLM stages)
+uv run sciaudit --help
+uv run pytest -q -rs
 ```
+
+`uv sync` installs the runtime dependencies plus the `dev` dependency group
+(pytest) by default.
+
+### Paper input layout
+
+`sciaudit` reads one folder per paper; the folder name becomes the paper id.
+Only the paper document itself is required. Everything else is optional and is
+audited when present:
+
+```
+papers/
+├── 01_Meigs_2008_Type_2_Diabetes/
+│   ├── paper.pdf            # the article (PDF or other supported document)
+│   ├── README.md            # optional: notes shipped with the paper
+│   ├── data/                # optional: CSV/TSV/XLSX/XLS/RDA tables
+│   │   └── table_1_allele_frequencies.csv
+│   ├── supplements/         # optional: correction PDFs, supplementary files
+│   │   └── correction.pdf
+│   └── code/                # optional: analysis code
+│       └── analysis.R
+└── 02_Example_Paper/
+    └── paper.pdf
+```
+
+`papers/` is user-provided input and is ignored by git.
+
+The competition collection used for the measured runs below
+(`papers/`) is **not included or
+redistributed** with this repository. Tests that need it skip with an explicit
+reason when it is absent; any directory laid out as above can be audited
+instead.
 
 ### Usage
 
 ```bash
 # Ingest a collection of paper folders (one folder per paper)
-uv run sciaudit ingest ai-robotix-hackathon/AI_Robotix_Hackathon_Papers --out output
+uv run sciaudit ingest ./papers --out output
 
 # Ingest a single paper (exact id or unique prefix)
-uv run sciaudit ingest path/to/papers --out output --paper 03
+uv run sciaudit ingest ./papers --out output --paper 01
 
 # Extract and ground the main claims of a paper (LLM; uses OPENROUTER_API_KEY)
-uv run sciaudit claims ai-robotix-hackathon/AI_Robotix_Hackathon_Papers --paper 03 --out output
+uv run sciaudit claims ./papers --paper 01 --out output
 # Same, served from the disk cache only (no network):
-uv run sciaudit claims ai-robotix-hackathon/AI_Robotix_Hackathon_Papers --paper 03 --out output --offline
+uv run sciaudit claims ./papers --paper 01 --out output --offline
 
 # Full audit: ingest if needed, extract/reuse claims, verify every claim,
 # and write a dossier per paper plus a collection summary (LLM)
-uv run sciaudit run ai-robotix-hackathon/AI_Robotix_Hackathon_Papers --out output
+uv run sciaudit run ./papers --out output
 # One paper only (exact id or unique prefix)
-uv run sciaudit run ai-robotix-hackathon/AI_Robotix_Hackathon_Papers --paper 03 --out output
+uv run sciaudit run ./papers --paper 01 --out output
 # Same, but only use cached LLM responses (no network):
-uv run sciaudit run ai-robotix-hackathon/AI_Robotix_Hackathon_Papers --paper 03 --out output --offline
+uv run sciaudit run ./papers --paper 01 --out output --offline
 # Ingest only and exit with code 2:
-uv run sciaudit run ai-robotix-hackathon/AI_Robotix_Hackathon_Papers --out output --no-llm
+uv run sciaudit run ./papers --out output --no-llm
 
 # List configured LLM providers (base URL, key presence, default model)
 uv run sciaudit providers
@@ -165,11 +201,15 @@ the model and the number of retries.
 ### Tests
 
 ```bash
-uv run pytest -q
+uv run pytest -q -rs
 ```
+
+`-rs` prints the reason for every skipped test: tests that need the
+competition paper corpus skip when it is not available.
 
 ### Data note
 
-The example papers and their data files are competition material and are
-**not redistributed** with this repository; tests that need them skip cleanly
-when they are absent.
+The competition papers and their data files used for the measured runs are
+competition material and are **not redistributed** with this repository.
+User-provided papers go in `papers/` (see the layout above); tests that need
+the competition corpus skip cleanly when it is absent.

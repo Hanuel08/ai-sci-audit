@@ -20,8 +20,10 @@ dependencies = [
     "openai",
     "python-dotenv",
     "typer",
-    "pytest",
 ]
+
+[dependency-groups]
+dev = ["pytest"]
 
 [project.scripts]
 sciaudit = "sciaudit.cli:app"

@@ -9,7 +9,6 @@ credentials/
 secrets/
 
 # Competition papers and generated data
-ai-robotix-hackathon/
 papers/
 datasets/
 private_data/

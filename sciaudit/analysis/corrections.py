@@ -64,8 +64,7 @@ MAX_MATCHED_EVIDENCE = 10
 #: Default paper collection, used to locate data files named by evidence ids.
 DEFAULT_PAPERS_ROOT = (
     Path(__file__).resolve().parents[2]
-    / "ai-robotix-hackathon"
-    / "AI_Robotix_Hackathon_Papers"
+    / "papers"
 )
 
 #: The Mathys 2019 author correction: Supplementary Table 2, columns Y and Z.

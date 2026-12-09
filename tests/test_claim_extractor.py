@@ -19,7 +19,7 @@ from sciaudit.ingestion.evidence_store import EvidenceStore, make_evidence
 from sciaudit.ingestion.inventory import ingest_paper
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAPERS_DIR = REPO_ROOT / "ai-robotix-hackathon" / "AI_Robotix_Hackathon_Papers"
+PAPERS_DIR = REPO_ROOT / "papers"
 PAPER_03 = PAPERS_DIR / "03_Strittmatter_1993_APOE_Alzheimers"
 
 
@@ -52,6 +52,7 @@ class _FakeLLMClient:
         )
 
 
+@pytest.mark.requires_papers
 def test_extract_claims_keeps_only_grounded_non_duplicate(tmp_path: Path) -> None:
     store = _paper_03_store(tmp_path)
     item = next(
@@ -181,6 +182,7 @@ def test_outline_is_bounded_prefixed_and_skips_bulk_cells() -> None:
     assert all(line.startswith("[") for line in outline.splitlines())
 
 
+@pytest.mark.requires_papers
 def test_outline_on_real_paper_is_bounded(tmp_path: Path) -> None:
     store = _paper_03_store(tmp_path)
     outline = build_paper_outline(store, max_chars=4000)

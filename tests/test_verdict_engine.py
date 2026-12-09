@@ -25,8 +25,7 @@ CONTENT = "The APOE4 allele frequency was 0.52 in familial cases and 0.16 in con
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PAPER_03 = (
     REPO_ROOT
-    / "ai-robotix-hackathon"
-    / "AI_Robotix_Hackathon_Papers"
+    / "papers"
     / "03_Strittmatter_1993_APOE_Alzheimers"
 )
 
@@ -149,6 +148,7 @@ def test_valid_citation_keeps_the_verdict() -> None:
     assert len(check.citations) == 1
 
 
+@pytest.mark.requires_papers
 def test_bracketed_evidence_id_is_normalized_and_verdict_kept(tmp_path: Path) -> None:
     """Regression: the model copies the prompt's ``[evidence_id]`` brackets."""
     store = _paper_03_store(tmp_path)

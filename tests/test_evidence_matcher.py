@@ -21,7 +21,7 @@ from sciaudit.ingestion.inventory import ingest_paper
 from sciaudit.models.schemas import Claim, CitationRef
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAPERS_DIR = REPO_ROOT / "ai-robotix-hackathon" / "AI_Robotix_Hackathon_Papers"
+PAPERS_DIR = REPO_ROOT / "papers"
 PAPER_03 = PAPERS_DIR / "03_Strittmatter_1993_APOE_Alzheimers"
 
 
@@ -43,6 +43,7 @@ def _paper_03_claims() -> list[Claim]:
     return [Claim.model_validate(entry) for entry in payload["claims"]]
 
 
+@pytest.mark.requires_papers
 def test_paper_03_c5_retrieves_cells_from_both_csvs(tmp_path: Path) -> None:
     store = _paper_03_store(tmp_path)
     claim = next(claim for claim in _paper_03_claims() if claim.claim_id == "C5")

@@ -40,7 +40,7 @@ from sciaudit.reporting.dossier_generator import generate_dossier
 from sciaudit.verification.citation_validator import validate_citation
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAPERS_DIR = REPO_ROOT / "ai-robotix-hackathon" / "AI_Robotix_Hackathon_Papers"
+PAPERS_DIR = REPO_ROOT / "papers"
 PAPER_01 = PAPERS_DIR / "01_Meigs_2008_Type_2_Diabetes"
 PAPER_05 = PAPERS_DIR / "05_Mathys_2019_Alzheimers_Single_Cell"
 
@@ -102,6 +102,7 @@ def _inventory_entry(relative_path: str, fmt: str = "pdf") -> FileInventoryEntry
 
 
 # ----------------------------------------------------------------------- Meigs
+@pytest.mark.requires_papers
 def test_meigs_correction_note_is_extracted_and_grounded(tmp_path: Path) -> None:
     store = _store_for(PAPER_01, tmp_path)
     paper_id = PAPER_01.name
@@ -194,6 +195,7 @@ def test_find_correction_documents_matches_names_and_page_notices() -> None:
 
 
 # ----------------------------------------------------------------- cross-check
+@pytest.mark.requires_papers
 def test_cross_check_locates_rs864745_in_the_meigs_paper(tmp_path: Path) -> None:
     store = _store_for(PAPER_01, tmp_path)
     paper_id = PAPER_01.name
@@ -299,6 +301,7 @@ def test_cross_check_is_not_computable_when_the_identifier_is_absent() -> None:
 
 
 # ---------------------------------------------------------------------- Mathys
+@pytest.mark.requires_papers
 def test_mathys_column_swap_check_reads_the_real_workbook(tmp_path: Path) -> None:
     store = _store_for(PAPER_05, tmp_path)
 
@@ -320,6 +323,7 @@ def test_mathys_column_swap_check_reads_the_real_workbook(tmp_path: Path) -> Non
     assert store.get(f"{table}#sheet:Ex:r1:c25").content == "early.pathology.mean"
 
 
+@pytest.mark.requires_papers
 def test_cross_check_includes_the_mathys_swap_from_the_correction_text(tmp_path: Path) -> None:
     store = _store_for(PAPER_05, tmp_path)
 

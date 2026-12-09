@@ -20,14 +20,12 @@ from sciaudit.models.schemas import CitationRef
 from sciaudit.verification.citation_validator import validate_citation
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAPERS_DIR = REPO_ROOT / "ai-robotix-hackathon" / "AI_Robotix_Hackathon_Papers"
+PAPERS_DIR = REPO_ROOT / "papers"
 PAPER_03 = PAPERS_DIR / "03_Strittmatter_1993_APOE_Alzheimers"
 PAPER_04 = PAPERS_DIR / "04_Parsons_2008_Glioblastoma"
 PAPER_05 = PAPERS_DIR / "05_Mathys_2019_Alzheimers_Single_Cell"
 
-requires_papers = pytest.mark.skipif(
-    not PAPERS_DIR.is_dir(), reason="example papers are not present in this checkout"
-)
+requires_papers = pytest.mark.requires_papers
 
 
 def _ingest_paper_03(tmp_path: Path):
