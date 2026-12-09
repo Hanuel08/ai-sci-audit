@@ -1,56 +1,156 @@
 # External validation
 
-> Template. Every field below is **Pending - to be filled after the real
-> validation run**. Nothing here is a result: do not fill it in from memory or
-> from an earlier run.
+> Filled on 2026-12-09 with real runs on three external papers provided by the user. No result below is estimated.
 
-## Article identification
+## Validation 1
 
-- Paper ID: Pending - to be filled after the real validation run.
-- Title: Pending - to be filled after the real validation run.
-- Authors: Pending - to be filled after the real validation run.
-- Year and venue: Pending - to be filled after the real validation run.
-- DOI: Pending - to be filled after the real validation run.
+### Article identification
 
-## Research field
+- Paper ID: 11948_2025_Article_556
+- Title: Ethics Readiness of Technology: The Case for Aligning Ethical Approaches with Technological Maturity
+- Authors: Eline de Jong
+- Year and venue: 2025, Science and Engineering Ethics 31:30
+- DOI: 10.1007/s11948-025-00556-x
 
-Pending - to be filled after the real validation run.
+### Research field
 
-## Source URL
+Ethics of emerging technologies (science and engineering ethics; applied to quantum technologies)
 
-Pending - to be filled after the real validation run.
+### Source URL
 
-## Available files
+https://doi.org/10.1007/s11948-025-00556-x (DOI link derived from the DOI printed in the paper; original acquisition URL not recorded)
 
-Pending - to be filled after the real validation run.
+### Available files
 
-## Ingestion status
+11948_2025_Article_556.pdf
 
-Pending - to be filled after the real validation run.
+### Ingestion status
 
-## Claim extraction results
+1 file, status parsed (pdf_text); 281 evidence items
 
-Pending - to be filled after the real validation run.
+### Claim extraction results
 
-## Citation validation results
+10 claims kept, 0 rejected; model command-a-03-2025; 8,418 tokens
 
-Pending - to be filled after the real validation run.
+### Citation validation results
 
-## Verdict assessment
+26 citations total, 26 valid, 0 rejected
 
-Pending - to be filled after the real validation run.
+### Verdict assessment
 
-## Data/code audit results
+10 Verified / 0 Contradicted / 0 Cannot be assessed; recommendation Accept, confidence 0.90
 
-Pending - to be filled after the real validation run.
+### Data/code audit results
 
-## Runtime and API cost
+no tabular data, code or correction document in the folder; executed/failed/not_executable all empty
 
-Pending - to be filled after the real validation run.
+### Runtime and API cost
 
-## Known limitations
+started 2026-12-09T03:56:10Z, finished 03:57:23Z (72.6 s); 13 LLM calls; 26,810 tokens; provider Cohere, model command-a-03-2025; API cost 0 USD (free/trial tier)
 
-Pending - to be filled after the real validation run.
+### Known limitations
+
+only the article PDF (no supplementary data or code); the dossier's paper.title is empty because the title is not propagated from the PDF; no correction document.
+
+## Validation 2
+
+### Article identification
+
+- Paper ID: PIIS2214109X26002986
+- Title: Effectiveness of the RTS,S/AS01E malaria vaccine under routine use in Ghana, Kenya, and Malawi: final results from the EPI-MAL-003 phase 4 cohort event-monitoring study
+- Authors: Miloje Savic, Martina Oneko, Valérie Haine, et al.
+- Year and venue: 2026, The Lancet Global Health
+- DOI: 10.1016/j.langlo.2026.104132
+
+### Research field
+
+Public health / vaccinology (malaria vaccine effectiveness)
+
+### Source URL
+
+https://doi.org/10.1016/j.langlo.2026.104132 (DOI link derived from the DOI printed in the paper; original acquisition URL not recorded)
+
+### Available files
+
+PIIS2214109X26002986.pdf, mmc2.pdf
+
+### Ingestion status
+
+2 files, both parsed (pdf_text); 467 evidence items
+
+### Claim extraction results
+
+9 claims kept, 1 rejected; model command-a-03-2025; 10,038 tokens
+
+### Citation validation results
+
+11 citations total, 11 valid, 0 rejected
+
+### Verdict assessment
+
+9 Verified / 0 Contradicted / 0 Cannot be assessed; recommendation Accept, confidence 0.90
+
+### Data/code audit results
+
+executed 4 (C3, C4, C8, C9: tabular values consistent); failed 0; not executable 2 (C1: values 16 and 25 not found in any candidate table cell; C6: values 12 and 3 not found) - no mismatch was asserted
+
+### Runtime and API cost
+
+started 2026-12-09T03:57:23Z, finished 03:58:31Z (68.4 s); 12 LLM calls; 41,406 tokens; provider Cohere, model command-a-03-2025; API cost 0 USD (free/trial tier)
+
+### Known limitations
+
+mmc2.pdf is a supplementary PDF ingested as plain text; two claims could not be located numerically in the candidate tables; one claim was rejected during grounding.
+
+## Validation 3
+
+### Article identification
+
+- Paper ID: PIIS0749379726003314
+- Title: Association Between the Expiration of Supplemental Nutrition Assistance Program Emergency Allotments and Child Maltreatment
+- Authors: Liwei Zhang, Yi Wang, Ruijie Ma, Derek S. Brown, Melissa Jonson-Reid
+- Year and venue: 2026, American Journal of Preventive Medicine
+- DOI: 10.1016/j.amepre.2026.108588
+
+### Research field
+
+Public health / social epidemiology (nutrition policy and child maltreatment)
+
+### Source URL
+
+https://doi.org/10.1016/j.amepre.2026.108588 (DOI link derived from the DOI printed in the paper; original acquisition URL not recorded)
+
+### Available files
+
+PIIS0749379726003314.pdf, mmc1.pdf
+
+### Ingestion status
+
+2 files, both parsed (pdf_text); 490 evidence items
+
+### Claim extraction results
+
+6 claims kept, 1 rejected; model recursive/flint-v1.1:free; 9,150 tokens
+
+### Citation validation results
+
+11 citations total, 11 valid, 0 rejected
+
+### Verdict assessment
+
+6 Verified / 0 Contradicted / 0 Cannot be assessed; recommendation Accept, confidence 0.90
+
+### Data/code audit results
+
+executed 1 (C6: tabular values consistent); failed 0; not executable 1 (C1: values 0, 0.01, 0.02, 0.03, 0.05, 0.09 and 95 not found in candidate table cells) - no mismatch was asserted
+
+### Runtime and API cost
+
+dossier run started 2026-12-09T04:33:17Z, finished 04:34:01Z (43.6 s); 8 LLM calls; 22,755 tokens; provider Cohere, model command-a-03-2025; API cost 0 USD (free/trial tier). Earlier attempts with the default OpenRouter free models were interrupted by the user after about 4 and 10 minutes because retry backoff was silent; progress output has since been added.
+
+### Known limitations
+
+claims were extracted with the free OpenRouter model while verdicts ran on Cohere; C1's statistics are not present in the candidate table cells; mmc1.pdf is a supplementary PDF ingested as text.
 
 ## How to fill this document
 
