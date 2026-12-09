@@ -1,4 +1,4 @@
-# {{ dossier.paper.paper_id }}{% if dossier.paper.title %} - {{ dossier.paper.title }}{% endif %}
+# {{ dossier.paper.paper_id }}{{ (" - " ~ dossier.paper.title) if dossier.paper.title else "" }}
 
 ## Summary
 
@@ -18,16 +18,18 @@
 ### {{ check.claim_id }}: {{ check.verdict }} (confidence {{ "%.2f"|format(check.confidence) }})
 
 {{ check.rationale }}
-
 {% if check.citations %}
+
 Citations:
 {% for citation in check.citations %}
-- `{{ citation.evidence_id }}`{% if citation.quote_or_value %}: "{{ citation.quote_or_value }}"{% endif %}
+- `{{ citation.evidence_id }}`{{ (': "' ~ citation.quote_or_value ~ '"') if citation.quote_or_value else '' }}
 {% endfor %}
 {% endif %}
 {% if check.computation %}
+
 Computation: {{ check.computation.method }} (result: {{ check.computation.result }})
 {% endif %}
+
 {% else %}
 - none
 {% endfor %}

@@ -6,6 +6,7 @@ the required Markdown sections and the deterministic recommendation rules.
 
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace
 from typing import Any
 
@@ -14,6 +15,7 @@ from sciaudit.ingestion.evidence_store import EvidenceStore, make_evidence
 from sciaudit.models.schemas import (
     Claim,
     CitationRef,
+    ComputationRecord,
     Dossier,
     EvidenceCheck,
 )
@@ -258,3 +260,50 @@ def test_summary_never_exceeds_the_hard_word_limit() -> None:
     assert len(long_summary.split()) > 150
     assert len(dossier.summary.split()) <= 150
     assert len(client.calls) == 1  # long but acceptable: no retry
+
+
+def test_evidence_headings_start_a_line_after_citations_and_computations() -> None:
+    checks = [
+        EvidenceCheck(
+            claim_id="C1",
+            verdict="Verified",
+            confidence=0.9,
+            rationale="Supported by the abstract.",
+            citations=[
+                CitationRef(evidence_id=SOURCE_ID, quote_or_value="first quote"),
+                CitationRef(evidence_id=SOURCE_ID, quote_or_value="second quote"),
+            ],
+        ),
+        EvidenceCheck(
+            claim_id="C2",
+            verdict="Contradicted",
+            confidence=0.8,
+            rationale="The table disagrees.",
+            citations=[CitationRef(evidence_id=SOURCE_ID, quote_or_value="table value")],
+            computation=ComputationRecord(method="check total", result="mismatch"),
+        ),
+        EvidenceCheck(
+            claim_id="C3",
+            verdict="Cannot be assessed",
+            confidence=0.5,
+            rationale="No evidence was supplied.",
+        ),
+    ]
+    dossier = generate_dossier(
+        "p", "Paper P", _claims(), checks, _store(), _client()  # type: ignore[arg-type]
+    )
+
+    markdown = render_dossier_markdown(dossier)
+
+    headings = list(re.finditer(r"(?m)^### C\d+:", markdown))
+    assert [match.group(0) for match in headings] == ["### C1:", "### C2:", "### C3:"]
+    for match in headings:
+        assert markdown[: match.start()].endswith("\n\n"), (
+            f"{match.group(0)} is not preceded by a blank line"
+        )
+    # No heading may be glued to the previous line (e.g. a closing quote).
+    assert not re.search(r"(?m)^.*\S### C\d+:", markdown)
+    # Each citation is its own bullet line, including multiple citations per check.
+    citation_lines = [line for line in markdown.splitlines() if line.startswith("- `")]
+    assert len(citation_lines) == 3
+    assert all(re.fullmatch(r'- `[^`]+`(?:: ".*")?', line) for line in citation_lines)
